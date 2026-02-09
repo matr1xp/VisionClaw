@@ -67,11 +67,19 @@ open CameraAccess.xcodeproj
 
 Get a free API key at [Google AI Studio](https://aistudio.google.com/apikey).
 
-Open `samples/CameraAccess/CameraAccess/Gemini/GeminiConfig.swift` and replace the placeholder:
+Copy the config template and add your key:
 
-```swift
-static let apiKey = "YOUR_GEMINI_API_KEY"  // <-- paste your key here
+```bash
+cp samples/CameraAccess/Config.xcconfig.example samples/CameraAccess/Config.xcconfig
 ```
+
+Then open `Config.xcconfig` and fill in your values:
+
+```ini
+GEMINI_API_KEY = your-gemini-api-key-here
+```
+
+> **Note:** `Config.xcconfig` is git-ignored to prevent accidental key commits. Never commit real API keys.
 
 ### 3. Build and run
 
@@ -135,13 +143,15 @@ Key settings:
 
 ### 2. Configure the iOS app
 
-In `GeminiConfig.swift`, update the OpenClaw settings:
+In your `Config.xcconfig` (see Quick Start step 2), update the OpenClaw settings:
 
-```swift
-static let openClawHost = "http://Your-Mac.local"           // your Mac's Bonjour hostname
-static let openClawPort = 18789
-static let openClawGatewayToken = "your-gateway-token-here"  // must match gateway.auth.token
+```ini
+OPENCLAW_HOST = Your-Mac.local
+OPENCLAW_PORT = 18789
+OPENCLAW_GATEWAY_TOKEN = your-gateway-token-here
 ```
+
+> **Note:** Use just the hostname or IP address -- no `http://` prefix (added automatically).
 
 To find your Mac's Bonjour hostname: **System Settings > General > Sharing** -- it's shown at the top (e.g., `Johns-MacBook-Pro.local`).
 
