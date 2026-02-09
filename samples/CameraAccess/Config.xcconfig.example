@@ -1,0 +1,17 @@
+// Config.xcconfig
+//
+// Copy this file to Config.xcconfig and fill in your values.
+// Config.xcconfig is git-ignored -- never commit real keys.
+//
+// Get a Gemini API key at https://aistudio.google.com/apikey
+
+// REQUIRED
+GEMINI_API_KEY = YOUR_GEMINI_API_KEY
+
+// OPTIONAL: OpenClaw gateway (for agentic tool-calling)
+// See README.md for setup instructions.
+// Use just the hostname or IP -- no http:// prefix (added automatically).
+OPENCLAW_HOST = YOUR_MAC_HOSTNAME.local
+OPENCLAW_PORT = 18789
+OPENCLAW_HOOK_TOKEN = YOUR_OPENCLAW_HOOK_TOKEN
+OPENCLAW_GATEWAY_TOKEN = YOUR_OPENCLAW_GATEWAY_TOKEN

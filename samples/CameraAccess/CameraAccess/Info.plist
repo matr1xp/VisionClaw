@@ -88,6 +88,18 @@
 		<string>armv7</string>
 	</array>
 
+	<!-- Secrets loaded from Config.xcconfig via build settings -->
+	<key>GeminiAPIKey</key>
+	<string>$(GEMINI_API_KEY)</string>
+	<key>OpenClawHost</key>
+	<string>$(OPENCLAW_HOST)</string>
+	<key>OpenClawPort</key>
+	<string>$(OPENCLAW_PORT)</string>
+	<key>OpenClawHookToken</key>
+	<string>$(OPENCLAW_HOOK_TOKEN)</string>
+	<key>OpenClawGatewayToken</key>
+	<string>$(OPENCLAW_GATEWAY_TOKEN)</string>
+
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>

@@ -1,3 +1,6 @@
 *.xcframework/
 .DS_Store
 xcuserdata/
+
+# Secrets - copy Config.xcconfig.example to Config.xcconfig
+Config.xcconfig

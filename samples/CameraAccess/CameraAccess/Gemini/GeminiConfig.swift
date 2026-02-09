@@ -41,34 +41,38 @@ enum GeminiConfig {
     """
 
   // ---------------------------------------------------------------
-  // REQUIRED: Add your own Gemini API key here.
-  // Get one at https://aistudio.google.com/apikey
+  // Secrets are loaded from Config.xcconfig via Info.plist.
+  // Copy Config.xcconfig.example to Config.xcconfig and fill in
+  // your values. See README.md for setup instructions.
   // ---------------------------------------------------------------
-  static let apiKey = "YOUR_GEMINI_API_KEY"
 
-  // ---------------------------------------------------------------
-  // OPTIONAL: OpenClaw gateway config (for agentic tool-calling).
-  // Only needed if you want Gemini to perform actions (web search,
-  // send messages, delegate tasks) via an OpenClaw gateway on your Mac.
-  // See README.md for setup instructions.
-  // ---------------------------------------------------------------
-  static let openClawHost = "http://YOUR_MAC_HOSTNAME.local"
-  static let openClawPort = 18789
-  static let openClawHookToken = "YOUR_OPENCLAW_HOOK_TOKEN"
-  static let openClawGatewayToken = "YOUR_OPENCLAW_GATEWAY_TOKEN"
+  private static func infoPlistValue(forKey key: String) -> String {
+    Bundle.main.infoDictionary?[key] as? String ?? ""
+  }
+
+  static let apiKey = infoPlistValue(forKey: "GeminiAPIKey")
+
+  // OpenClaw host stored without http:// prefix (xcconfig treats // as comment).
+  // Use openClawBaseURL for the full URL.
+  private static let openClawHostRaw = infoPlistValue(forKey: "OpenClawHost")
+  static let openClawHost = "http://\(openClawHostRaw)"
+  static let openClawPort = Int(infoPlistValue(forKey: "OpenClawPort")) ?? 18789
+  static let openClawHookToken = infoPlistValue(forKey: "OpenClawHookToken")
+  static let openClawGatewayToken = infoPlistValue(forKey: "OpenClawGatewayToken")
 
   static func websocketURL() -> URL? {
-    guard apiKey != "YOUR_GEMINI_API_KEY" && !apiKey.isEmpty else { return nil }
+    guard isConfigured else { return nil }
     return URL(string: "\(websocketBaseURL)?key=\(apiKey)")
   }
 
   static var isConfigured: Bool {
-    return apiKey != "YOUR_GEMINI_API_KEY" && !apiKey.isEmpty
+    return !apiKey.isEmpty && apiKey != "YOUR_GEMINI_API_KEY"
   }
 
   static var isOpenClawConfigured: Bool {
-    return openClawGatewayToken != "YOUR_OPENCLAW_GATEWAY_TOKEN"
-      && !openClawGatewayToken.isEmpty
-      && openClawHost != "http://YOUR_MAC_HOSTNAME.local"
+    return !openClawGatewayToken.isEmpty
+      && openClawGatewayToken != "YOUR_OPENCLAW_GATEWAY_TOKEN"
+      && !openClawHostRaw.isEmpty
+      && openClawHostRaw != "YOUR_MAC_HOSTNAME.local"
   }
 }
