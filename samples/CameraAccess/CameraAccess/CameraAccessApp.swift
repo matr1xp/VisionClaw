@@ -31,6 +31,7 @@ struct CameraAccessApp: App {
   #endif
   private let wearables: WearablesInterface
   @StateObject private var wearablesViewModel: WearablesViewModel
+  @State private var showDeveloperConfig = false
 
   init() {
     do {
@@ -47,28 +48,61 @@ struct CameraAccessApp: App {
 
   var body: some Scene {
     WindowGroup {
-      // Main app view with access to the shared Wearables SDK instance
-      // The Wearables.shared singleton provides the core DAT API
-      MainAppView(wearables: Wearables.shared, viewModel: wearablesViewModel)
-        // Show error alerts for view model failures
-        .alert("Error", isPresented: $wearablesViewModel.showError) {
-          Button("OK") {
-            wearablesViewModel.dismissError()
+      ZStack {
+        // Main app view with access to the shared Wearables SDK instance
+        // The Wearables.shared singleton provides the core DAT API
+        MainAppView(wearables: Wearables.shared, viewModel: wearablesViewModel)
+          // Show error alerts for view model failures
+          .alert("Error", isPresented: $wearablesViewModel.showError) {
+            Button("OK") {
+              wearablesViewModel.dismissError()
+            }
+          } message: {
+            Text(wearablesViewModel.errorMessage)
           }
-        } message: {
-          Text(wearablesViewModel.errorMessage)
+          #if DEBUG
+        .sheet(isPresented: $debugMenuViewModel.showDebugMenu) {
+          MockDeviceKitView(viewModel: debugMenuViewModel.mockDeviceKitViewModel)
         }
-        #if DEBUG
-      .sheet(isPresented: $debugMenuViewModel.showDebugMenu) {
-        MockDeviceKitView(viewModel: debugMenuViewModel.mockDeviceKitViewModel)
-      }
-      .overlay {
-        DebugMenuView(debugMenuViewModel: debugMenuViewModel)
-      }
-        #endif
+        .overlay {
+          DebugMenuView(debugMenuViewModel: debugMenuViewModel)
+        }
+          #endif
 
-      // Registration view handles the flow for connecting to the glasses via Meta AI
-      RegistrationView(viewModel: wearablesViewModel)
+        // Registration view handles the flow for connecting to the glasses via Meta AI
+        RegistrationView(viewModel: wearablesViewModel)
+
+        // Settings gear to re-open developer config after initial setup
+        if !showDeveloperConfig {
+          VStack {
+            HStack {
+              Spacer()
+              Button {
+                showDeveloperConfig = true
+              } label: {
+                Image(systemName: "gearshape.fill")
+                  .font(.system(size: 20))
+                  .foregroundStyle(.secondary)
+                  .padding(12)
+              }
+            }
+            Spacer()
+          }
+        }
+
+        // Show developer config if secrets are missing or user opened it
+        if showDeveloperConfig {
+          DeveloperConfigView {
+            // Re-check configuration after dismiss
+            showDeveloperConfig = !KeychainService.isConfigured()
+          }
+          .transition(.move(edge: .bottom))
+        }
+      }
+      .animation(.easeInOut, value: showDeveloperConfig)
+      .onAppear {
+        showDeveloperConfig = !KeychainService.isConfigured()
+      }
     }
   }
 }

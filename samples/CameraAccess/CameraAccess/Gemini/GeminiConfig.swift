@@ -41,24 +41,25 @@ enum GeminiConfig {
     """
 
   // ---------------------------------------------------------------
-  // Secrets are loaded from Config.xcconfig via Info.plist.
-  // Copy Config.xcconfig.example to Config.xcconfig and fill in
-  // your values. See README.md for setup instructions.
+  // Secrets are loaded from iOS Keychain for secure storage.
+  // Use DeveloperConfigView to configure API keys on first launch.
+  // See README.md for setup instructions.
   // ---------------------------------------------------------------
 
-  private static func infoPlistValue(forKey key: String) -> String {
-    Bundle.main.infoDictionary?[key] as? String ?? ""
+  private static func keychainValue(for key: KeychainService.Key) -> String {
+    return KeychainService.retrieve(key) ?? ""
   }
 
-  static let apiKey = infoPlistValue(forKey: "GeminiAPIKey")
+  // Computed properties — must read live from Keychain on each access,
+  // not cached via `static let`, because the user may configure keys
+  // at runtime via DeveloperConfigView after the process has started.
+  static var apiKey: String { keychainValue(for: .geminiAPIKey) }
 
-  // OpenClaw host stored without http:// prefix (xcconfig treats // as comment).
-  // Use openClawBaseURL for the full URL.
-  private static let openClawHostRaw = infoPlistValue(forKey: "OpenClawHost")
-  static let openClawHost = "http://\(openClawHostRaw)"
-  static let openClawPort = Int(infoPlistValue(forKey: "OpenClawPort")) ?? 18789
-  static let openClawHookToken = infoPlistValue(forKey: "OpenClawHookToken")
-  static let openClawGatewayToken = infoPlistValue(forKey: "OpenClawGatewayToken")
+  // OpenClaw host stored without https:// prefix.
+  static var openClawHost: String { "https://\(keychainValue(for: .openClawHost))" }
+  static var openClawPort: Int { Int(keychainValue(for: .openClawPort)) ?? 443 }
+  static var openClawHookToken: String { keychainValue(for: .openClawHookToken) }
+  static var openClawGatewayToken: String { keychainValue(for: .openClawGatewayToken) }
 
   static func websocketURL() -> URL? {
     guard isConfigured else { return nil }
@@ -66,13 +67,10 @@ enum GeminiConfig {
   }
 
   static var isConfigured: Bool {
-    return !apiKey.isEmpty && apiKey != "YOUR_GEMINI_API_KEY"
+    return KeychainService.isConfigured()
   }
 
   static var isOpenClawConfigured: Bool {
-    return !openClawGatewayToken.isEmpty
-      && openClawGatewayToken != "YOUR_OPENCLAW_GATEWAY_TOKEN"
-      && !openClawHostRaw.isEmpty
-      && openClawHostRaw != "YOUR_MAC_HOSTNAME.local"
+    return KeychainService.isOpenClawConfigured()
   }
 }

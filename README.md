@@ -67,19 +67,9 @@ open CameraAccess.xcodeproj
 
 Get a free API key at [Google AI Studio](https://aistudio.google.com/apikey).
 
-Copy the config template and add your key:
+Launch the app and you'll see the **Developer Config** screen. Enter your API key and tap **Save Configuration**.
 
-```bash
-cp samples/CameraAccess/Config.xcconfig.example samples/CameraAccess/Config.xcconfig
-```
-
-Then open `Config.xcconfig` and fill in your values:
-
-```ini
-GEMINI_API_KEY = your-gemini-api-key-here
-```
-
-> **Note:** `Config.xcconfig` is git-ignored to prevent accidental key commits. Never commit real API keys.
+**Security:** API keys are stored in iOS Keychain with `kSecAttrAccessibleWhenUnlockedThisDeviceOnly` -- no iCloud backup, and locked when your device is locked. Keys are never compiled into the app bundle.
 
 ### 3. Build and run
 
@@ -143,13 +133,11 @@ Key settings:
 
 ### 2. Configure the iOS app
 
-In your `Config.xcconfig` (see Quick Start step 2), update the OpenClaw settings:
+In the **Developer Config** screen (shown on first launch), enter your OpenClaw settings:
 
-```ini
-OPENCLAW_HOST = Your-Mac.local
-OPENCLAW_PORT = 18789
-OPENCLAW_GATEWAY_TOKEN = your-gateway-token-here
-```
+- **Host**: Your Mac's Bonjour hostname or local IP address (e.g., `Johns-MacBook-Pro.local` or `192.168.1.100`)
+- **Port**: `18789` (or your configured port)
+- **Gateway Token**: The token from your OpenClaw config above
 
 > **Note:** Use just the hostname or IP address -- no `http://` prefix (added automatically).
 
@@ -177,7 +165,9 @@ All source code is in `samples/CameraAccess/CameraAccess/`:
 
 | File | Purpose |
 |------|---------|
-| `Gemini/GeminiConfig.swift` | API keys, model config, system prompt |
+| `Gemini/KeychainService.swift` | Secure storage for API keys in iOS Keychain |
+| `Views/DeveloperConfigView.swift` | UI for configuring API keys on first launch |
+| `Gemini/GeminiConfig.swift` | Model config, system prompt, Keychain access |
 | `Gemini/GeminiLiveService.swift` | WebSocket client for Gemini Live API |
 | `Gemini/AudioManager.swift` | Mic capture (PCM 16kHz) + audio playback (PCM 24kHz) |
 | `Gemini/GeminiSessionViewModel.swift` | Session lifecycle, tool call wiring, transcript state |
@@ -220,9 +210,9 @@ Gemini Live supports function calling. This app declares a single `execute` tool
 
 ## Troubleshooting
 
-**"Gemini API key not configured"** -- Open `GeminiConfig.swift` and add your API key.
+**"Developer Config" screen shows on every launch** -- You haven't saved your API keys in Keychain. Open Developer Config and save your Gemini API key.
 
-**OpenClaw connection timeout** -- Make sure your iPhone and Mac are on the same Wi-Fi network, the gateway is running (`openclaw gateway restart`), and the hostname in `GeminiConfig.swift` matches your Mac's Bonjour name.
+**OpenClaw connection timeout** -- Make sure your iPhone and Mac are on the same Wi-Fi network, the gateway is running (`openclaw gateway restart`), and the host in Developer Config matches your Mac's Bonjour name.
 
 **Echo/feedback in iPhone mode** -- The app mutes the mic while the AI is speaking. If you still hear echo, try turning down the volume.
 

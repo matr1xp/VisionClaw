@@ -23,7 +23,7 @@ class GeminiSessionViewModel: ObservableObject {
     guard !isGeminiActive else { return }
 
     guard GeminiConfig.isConfigured else {
-      errorMessage = "Gemini API key not configured. Copy Config.xcconfig.example to Config.xcconfig and add your key from https://aistudio.google.com/apikey"
+      errorMessage = "Gemini API key not configured. Open Developer Config to add your key from https://aistudio.google.com/apikey"
       return
     }
 

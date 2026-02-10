@@ -32,7 +32,19 @@ class OpenClawBridge: ObservableObject {
   ) async -> ToolResult {
     lastToolCallStatus = .executing(toolName)
 
-    guard let url = URL(string: "\(GeminiConfig.openClawHost):\(GeminiConfig.openClawPort)/v1/chat/completions") else {
+    // Build URL with port only if it's not the default HTTPS port (443)
+    let baseURL = GeminiConfig.openClawHost
+    let port = GeminiConfig.openClawPort
+    let urlString: String
+    if port == 443 || port == 0 {
+      // Standard HTTPS port or empty - don't append port
+      urlString = "\(baseURL)/v1/chat/completions"
+    } else {
+      // Non-standard port - include it
+      urlString = "\(baseURL):\(port)/v1/chat/completions"
+    }
+
+    guard let url = URL(string: urlString) else {
       lastToolCallStatus = .failed(toolName, "Invalid URL")
       return .failure("Invalid gateway URL")
     }
